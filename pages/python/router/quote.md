@@ -1,0 +1,114 @@
+# quote
+
+Best quote across all whitelisted venues and the Uniswap V3 fallback.
+
+The router's quote functions are nonpayable on-chain, so the SDK calls them
+through `eth_call` simulation — by default carrying the latest pAMM state
+overrides plus their block number/timestamp, so venues quote fresh off-chain
+liquidity.
+
+```python
+async def quote(
+    self,
+    token_in: str,
+    token_out: str,
+    amount_in: int,
+    opts: QuoteOptions | None = None,
+) -> Quote
+```
+
+## Usage
+
+::: code-group
+
+```python [example.py]
+from propamm.common.helpers import parse_ether
+from propamm.common.tokens import ETH_SENTINEL, USDC
+from config import router
+
+quote = await router.quote(ETH_SENTINEL, USDC, parse_ether("1"))
+```
+
+```python [config.py]
+from propamm import ContractClient, PropAmmRouter
+
+client = ContractClient("https://...")
+router = PropAmmRouter(client, "0x...")  # router proxy
+```
+
+:::
+
+## Returns
+
+[`Quote`](/python/types#quote)
+
+The best output amount and the venue that produced it; pin `venue` in a
+follow-up [`swap`](/python/router/swap) via its `venues` option.
+
+## Parameters
+
+### token_in
+
+- **Type:** `str`
+
+Address of the token being sold, or `ETH_SENTINEL` for native ETH.
+
+### token_out
+
+- **Type:** `str`
+
+Address of the token being bought, or `ETH_SENTINEL` for native ETH.
+
+### amount_in
+
+- **Type:** `int`
+
+Exact input amount, in atomic units.
+
+### opts (optional)
+
+- **Type:** [`QuoteOptions`](/python/types#quoteoptions)
+
+Per-call quote options.
+
+```python
+from propamm import QuoteOptions
+
+stale = await router.quote(
+    ETH_SENTINEL, USDC, parse_ether("1"), QuoteOptions(overrides=None)
+)
+```
+
+`overrides` can also point at an explicit source — a streaming WebSocket
+source, or a fetch-on-demand JSON-RPC source:
+
+```python
+from propamm import QuoteOptions
+from propamm.overrides import OverridesRpcSource, OverridesWsSource
+
+# a streaming WebSocket source…
+overrides = OverridesWsSource(url="wss://eu.data.titanbuilder.xyz/ws/pamm_quote_stream_v2")
+
+# …or a fetch-on-demand JSON-RPC source:
+overrides = OverridesRpcSource(url="https://eu.data.titanbuilder.xyz/data")
+
+quote = await router.quote(
+    ETH_SENTINEL, USDC, parse_ether("1"), QuoteOptions(overrides=overrides)
+)
+```
+
+`venues` must be non-empty when supplied. One entry quotes that venue
+directly and propagates its revert. Multiple entries return the best quote
+from the list or revert with `NoQuotesAvailable` if none can be priced.
+Include the fallback router address to compare Uniswap V3 in that list.
+
+```python
+from propamm.common.pamms import BEBOP, FERMI
+
+pinned = await router.quote(
+    ETH_SENTINEL, USDC, parse_ether("1"), QuoteOptions(venues=[FERMI])
+)
+subset = await router.quote(
+    ETH_SENTINEL, USDC, parse_ether("1"), QuoteOptions(venues=[FERMI, BEBOP])
+)
+```

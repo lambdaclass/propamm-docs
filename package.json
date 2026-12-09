@@ -1,0 +1,16 @@
+{
+  "name": "propamm-docs",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@11.8.0",
+  "type": "module",
+  "scripts": {
+    "changelogs": "node scripts/fetch-changelogs.mjs",
+    "dev": "node scripts/fetch-changelogs.mjs && vitepress dev",
+    "build": "node scripts/fetch-changelogs.mjs && vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.3"
+  }
+}
