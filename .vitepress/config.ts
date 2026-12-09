@@ -221,8 +221,9 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: "Concepts", link: "/propamms/", activeMatch: "^/propamms/" },
-      { text: "Factory", link: "/factory/", activeMatch: "^/factory/" },
-      { text: "Router", link: "/router/", activeMatch: "^/router/" },
+      // The audits pages live under factory/ and router/ but get their own entry.
+      { text: "Factory", link: "/factory/", activeMatch: "^/factory/(?!audits$)" },
+      { text: "Router", link: "/router/", activeMatch: "^/router/(?!audits$)" },
       {
         text: "SDKs",
         activeMatch: "^/(typescript|rust|python)/",
@@ -230,6 +231,14 @@ export default defineConfig({
           { text: "TypeScript", link: "/typescript/getting-started" },
           { text: "Rust", link: "/rust/getting-started" },
           { text: "Python", link: "/python/getting-started" },
+        ],
+      },
+      {
+        text: "Audits",
+        activeMatch: "^/(factory|router)/audits$",
+        items: [
+          { text: "Factory", link: "/factory/audits" },
+          { text: "Router", link: "/router/audits" },
         ],
       },
       {
