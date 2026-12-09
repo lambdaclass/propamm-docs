@@ -3,6 +3,12 @@
 [Read the documentation](https://lambdaclass.github.io/propamm-docs/) for
 market makers running a pool and developers routing swaps.
 
+For LLMs and agents, the site also publishes
+[`llms.txt`](https://lambdaclass.github.io/propamm-docs/llms.txt) (an index),
+[`llms-full.txt`](https://lambdaclass.github.io/propamm-docs/llms-full.txt) (every
+page in one file) and a Markdown copy of each page (`router/gas` →
+`router/gas.md`, `router/` → `router.md`). The sitemap is at `sitemap.xml`.
+
 | Pages | Source |
 |---|---|
 | `pages/propamms/` | Maker and taker guides |

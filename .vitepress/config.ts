@@ -1,4 +1,6 @@
 import { defineConfig, type DefaultTheme } from "vitepress";
+import llmstxt from "vitepress-plugin-llms";
+import { absolutizeLlmsLinks } from "./llms-links";
 
 // `base` is set by the Pages deploy workflow (project sites serve at /<repo>/).
 // VitePress requires a leading and trailing slash, so normalize BASE_PATH.
@@ -64,6 +66,21 @@ function sdkSidebar(
     },
   ];
 }
+
+const sdks = {
+  typescript: sdkSidebar("typescript", "TypeScript SDK", {
+    getQuotes: "getQuotes",
+    waitForSwap: "waitForSwap",
+  }),
+  rust: sdkSidebar("rust", "Rust SDK", {
+    getQuotes: "get_quotes",
+    waitForSwap: "wait_for_swap",
+  }),
+  python: sdkSidebar("python", "Python SDK", {
+    getQuotes: "get_quotes",
+    waitForSwap: "wait_for_swap",
+  }),
+};
 
 const concepts: DefaultTheme.SidebarItem[] = [
   {
@@ -160,6 +177,27 @@ const router: DefaultTheme.SidebarItem[] = [
   },
 ];
 
+// llms.txt has a single table of contents, so merge the per-section sidebars
+// into one list: each area once, its groups titled with the area ("Rust SDK:
+// Router") so the SDKs' same-named pages (`quote`, `swap`, ...) stay apart.
+// The cross-link groups ("Build", "SDKs") would only repeat pages. Groups stay
+// one level deep: vitepress-plugin-llms drops `base` from nested groups' links.
+function llmsSections(area: string, [first, ...rest]: DefaultTheme.SidebarItem[]) {
+  return [
+    { text: area, items: first.items },
+    ...rest.map((group) => ({ ...group, text: `${area}: ${group.text}` })),
+  ];
+}
+
+const llmsSidebar: DefaultTheme.SidebarItem[] = [
+  concepts[0],
+  ...llmsSections("Factory", factory),
+  ...llmsSections("Router", router.filter((group) => group.text !== "SDKs")),
+  ...llmsSections("TypeScript SDK", sdks.typescript),
+  ...llmsSections("Rust SDK", sdks.rust),
+  ...llmsSections("Python SDK", sdks.python),
+];
+
 export default defineConfig({
   title: "PropAMM",
   description: "PropAMM documentation: the factory for makers, the router and SDKs for takers",
@@ -168,6 +206,18 @@ export default defineConfig({
   srcDir: "pages",
   // Extensionless URLs (GitHub Pages resolves `/foo` -> `foo.html`).
   cleanUrls: true,
+  sitemap: { hostname: "https://lambdaclass.github.io/propamm-docs/" },
+  // Publishes llms.txt, llms-full.txt and a Markdown copy of every page.
+  vite: {
+    plugins: [
+      llmstxt({
+        sidebar: llmsSidebar,
+        // A redirect stub to factory/production.
+        ignoreFiles: ["factory/quickstart.md"],
+      }),
+    ],
+  },
+  buildEnd: (config) => absolutizeLlmsLinks(config.outDir, config.site.base),
   themeConfig: {
     nav: [
       { text: "Concepts", link: "/propamms/", activeMatch: "^/propamms/" },
@@ -195,18 +245,9 @@ export default defineConfig({
       "/propamms/": concepts,
       "/factory/": factory,
       "/router/": router,
-      "/typescript/": sdkSidebar("typescript", "TypeScript SDK", {
-        getQuotes: "getQuotes",
-        waitForSwap: "waitForSwap",
-      }),
-      "/rust/": sdkSidebar("rust", "Rust SDK", {
-        getQuotes: "get_quotes",
-        waitForSwap: "wait_for_swap",
-      }),
-      "/python/": sdkSidebar("python", "Python SDK", {
-        getQuotes: "get_quotes",
-        waitForSwap: "wait_for_swap",
-      }),
+      "/typescript/": sdks.typescript,
+      "/rust/": sdks.rust,
+      "/python/": sdks.python,
     },
     outline: { level: [2, 3] },
     editLink: {
