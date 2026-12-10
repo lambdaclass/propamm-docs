@@ -263,7 +263,10 @@ export default defineConfig({
       pattern: `${REPO}/edit/main/pages/:path`,
       text: "Edit this page on GitHub",
     },
-    socialLinks: [{ icon: "github", link: REPO }],
+    socialLinks: [
+      { icon: "github", link: REPO },
+      { icon: "telegram", link: "https://t.me/+hM85cTk6OslmOGEx", ariaLabel: "Telegram" },
+    ],
     search: {
       provider: "local",
       options: {
