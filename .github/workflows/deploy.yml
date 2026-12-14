@@ -4,8 +4,9 @@ on:
   push:
     branches:
       - main
-  # The SDK changelogs are pulled from propamm-router-contracts at build time,
-  # so rebuild daily to pick up a release there, or on demand.
+  # The SDK changelogs (from propamm-router-contracts) and the blog post list
+  # (from the LambdaClass blog's propamm tag) are pulled at build time, so
+  # rebuild daily to pick up a release or a new post, or on demand.
   schedule:
     - cron: "0 6 * * *"
   workflow_dispatch:

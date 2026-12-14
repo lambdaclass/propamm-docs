@@ -28,10 +28,12 @@ pnpm build   # production build and internal link check
 
 The dev and build commands copy the SDK changelogs from the router repository's `main`
 branch into `generated/`. Set `ROUTER_REPO` to read a local checkout or
-`ROUTER_REF` to fetch a different Git ref.
+`ROUTER_REF` to fetch a different Git ref. They also read the
+[LambdaClass blog's `propamm` tag](https://blog.lambdaclass.com/tag/propamm/) feed
+into `generated/blog.md`, the post list on the Blog page.
 
 ## Publishing
 
 Pushes to `main` deploy to GitHub Pages. A daily build picks up SDK changelog
-updates. To publish sooner, run the Deploy workflow or dispatch
+updates and new blog posts. To publish sooner, run the Deploy workflow or dispatch
 `sources-updated` to this repository.

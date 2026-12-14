@@ -241,6 +241,7 @@ export default defineConfig({
           { text: "Router", link: "/router/audits" },
         ],
       },
+      { text: "Blog", link: "/blog/", activeMatch: "^/blog/" },
       {
         text: "Repositories",
         items: [

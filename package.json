@@ -6,8 +6,9 @@
   "type": "module",
   "scripts": {
     "changelogs": "node scripts/fetch-changelogs.mjs",
-    "dev": "node scripts/fetch-changelogs.mjs && vitepress dev",
-    "build": "node scripts/fetch-changelogs.mjs && vitepress build",
+    "blog": "node scripts/fetch-blog.mjs",
+    "dev": "node scripts/fetch-changelogs.mjs && node scripts/fetch-blog.mjs && vitepress dev",
+    "build": "node scripts/fetch-changelogs.mjs && node scripts/fetch-blog.mjs && vitepress build",
     "preview": "vitepress preview"
   },
   "devDependencies": {
